@@ -1,5 +1,7 @@
 import { t } from './translations.js';
 import { eventBus } from './event-bus.js';
+import { handleExternalUploadDrop } from './drop-upload.js';
+import { dropEffectForTransfer } from './drop-upload-core.js';
 import { enableLongPressContextMenu } from './utils.js';
 /** FILE-TREE.JS | Purpose: * Handles file tree rendering, folder expansion/collapse, drag & drop, */
 import { state, elements, gitState } from './state.js';
@@ -1673,7 +1675,7 @@ export function handleDragStart(e) {
  */
 export function handleDragOver(e) {
   e.preventDefault();
-  e.dataTransfer.dropEffect = "move";
+  e.dataTransfer.dropEffect = dropEffectForTransfer(e.dataTransfer);
 
   const item = e.currentTarget.closest(".tree-item");
   if (item) {
@@ -1730,8 +1732,7 @@ export async function handleDrop(e) {
   }
 
   // Case 1: External File Upload
-  if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-    eventBus.emit('ui:process-uploads', { files: e.dataTransfer.files, target: targetFolder });
+  if (handleExternalUploadDrop(e.dataTransfer, targetFolder)) {
     return;
   }
 

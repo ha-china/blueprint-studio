@@ -9,6 +9,9 @@ import {
 } from './ui.js';
 import { saveSettings } from './settings.js';
 import { getActiveOperationSummary, startOperationFeedback } from './feedback-service.js';
+import { classifyUploadEvent, deferUnattributedTreeUpdate } from './upload-operation.js';
+
+let lateUploadRefreshTimer = null;
 
 // Import PWA auth - will be available after main.js loads it
 let pwaAuth = null;
@@ -256,6 +259,17 @@ async function _subscribeToUpdates(conn, retries = 0) {
   try {
     _wsUnsubscribe = await conn.subscribeMessage(
       async (event) => {
+        const uploadStatus = classifyUploadEvent(event);
+        if (uploadStatus) {
+          if (uploadStatus === 'uncertain' && lateUploadRefreshTimer === null) {
+            lateUploadRefreshTimer = setTimeout(() => {
+              lateUploadRefreshTimer = null;
+              if (!deferUnattributedTreeUpdate()) eventBus.emit('ui:reload-files', { force: true });
+            }, 100);
+          }
+          return;
+        }
+        if (event?.action === "external_change" && deferUnattributedTreeUpdate()) return;
         if (event && event.action === "ai_edit") {
           try {
             const { showAiDiffModal } = await import('./git-diff.js');

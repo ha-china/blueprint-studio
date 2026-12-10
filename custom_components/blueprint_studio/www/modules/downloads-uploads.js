@@ -1,4 +1,5 @@
 import { t } from './translations.js';
+export { processFolderDrop } from './drop-upload.js';
 /** DOWNLOADS-UPLOADS.JS | Purpose: File transfers - download files/folders, upload files via drag-drop */
 import { state, elements } from './state.js';
 import { fetchWithAuth, downloadFileUrl, downloadFolderUrl, getAuthToken, urlWithTicket } from './api.js';
@@ -1009,10 +1010,11 @@ async function sendMultipartUpload(formData, onProgress = null, signal = null) {
  * Multipart file upload — streams raw binary to /api/blueprint_studio/upload.
  * Bypasses HA's 16MB JSON body limit. Used for binary files (images, video, etc.).
  */
-export async function uploadFileMultipart(path, file, overwrite = false, onProgress = null, signal = null) {
+export async function uploadFileMultipart(path, file, overwrite = false, onProgress = null, signal = null, operationId = null) {
   const formData = new FormData();
   formData.append("path", path);
   formData.append("overwrite", overwrite ? "true" : "false");
+  if (operationId) formData.append("operation_id", operationId);
   formData.append("file", file);
 
   return await sendMultipartUpload(formData, onProgress, signal);

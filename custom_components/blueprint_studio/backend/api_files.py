@@ -136,7 +136,10 @@ async def create_file(file_manager, data):
 
 async def create_folder(file_manager, data):
     """Create a new folder."""
-    return await file_manager.create_folder(data.get("path"))
+    operation_id = data.get("operation_id")
+    if operation_id is None:
+        return await file_manager.create_folder(data.get("path"))
+    return await file_manager.create_folder(data.get("path"), operation_id=operation_id)
 
 
 async def delete(file_manager, data):

@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Mapping
 from urllib.parse import urlparse
+from uuid import UUID
 
 
 class TransportError(Exception):
@@ -19,6 +20,18 @@ class ValidationError(TransportError):
 
     code = "validation_error"
     status = 400
+
+
+def validate_operation_id(value: Any) -> None:
+    """Accept only canonical random UUIDs for optional upload correlation."""
+    if value is None:
+        return
+    try:
+        parsed = UUID(value) if isinstance(value, str) else None
+        if parsed is None or parsed.version != 4 or str(parsed) != value:
+            raise ValueError
+    except (ValueError, AttributeError):
+        raise ValidationError("Invalid operation_id") from None
 
 
 class ConflictError(TransportError):
@@ -352,6 +365,8 @@ def validate_action(
     if not isinstance(action, str) or action not in allowed:
         raise ValidationError("Unknown action")
     data = dict(values)
+    if action == "create_folder":
+        validate_operation_id(data.get("operation_id"))
     schema = ACTION_SCHEMAS[action]
     for field in schema.required:
         if (

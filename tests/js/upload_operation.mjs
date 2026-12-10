@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict';
+import {beginUploadOperation, finishUploadOperation, isOwnUploadEvent} from '../../custom_components/blueprint_studio/www/modules/upload-operation.js';
+const originalCrypto=globalThis.crypto;
+let now=1000;
+const originalNow=Date.now;
+Date.now=()=>now;
+let serial=0;
+Object.defineProperty(globalThis,'crypto',{configurable:true,value:{getRandomValues(bytes){bytes.fill(0);serial++;bytes[0]=serial & 255;bytes[1]=serial >>> 8;return bytes;}}});
+try {
+  const first=beginUploadOperation();
+  const second=beginUploadOperation();
+  assert.notEqual(first,second);
+  assert.match(first,/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+  assert.equal(isOwnUploadEvent({action:'upload',operation_id:first}),true);
+  const otherClient=await import('../../custom_components/blueprint_studio/www/modules/upload-operation.js?other-client');
+  assert.equal(otherClient.isOwnUploadEvent({action:'upload',operation_id:first}),false);
+  assert.equal(isOwnUploadEvent({action:'external_change',operation_id:first}),false);
+  assert.equal(isOwnUploadEvent({action:'upload',operation_id:'other'}),false);
+  finishUploadOperation(first);
+  now+=119999;
+  assert.equal(isOwnUploadEvent({action:'upload',operation_id:first}),true);
+  now++;
+  assert.equal(isOwnUploadEvent({action:'upload',operation_id:first}),false);
+  assert.equal(isOwnUploadEvent({action:'create_folder',operation_id:second}),true);
+  finishUploadOperation(second);
+  now += 120000;
+  const active=Array.from({length:512},()=>beginUploadOperation());
+  assert.throws(()=>beginUploadOperation(),/Too many concurrent/);
+  finishUploadOperation(active[0]);
+  assert.ok(beginUploadOperation());
+} finally { Date.now=originalNow;Object.defineProperty(globalThis,'crypto',{configurable:true,value:originalCrypto}); }
+console.log('Operation ID isolation and expiry passed');
