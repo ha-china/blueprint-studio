@@ -5,6 +5,7 @@
  */
 
 import { state, elements } from '../state.js';
+import { handleExternalUploadDrop } from '../drop-upload.js';
 import { eventBus } from '../event-bus.js';
 import { fetchWithAuth } from '../api.js';
 import { API_BASE } from '../constants.js';
@@ -1485,13 +1486,11 @@ if (elements.breadcrumbCopy) {
             e.stopPropagation();
             elements.fileTree.classList.remove("drag-over-root");
 
-            if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-                // Upload to the current navigation folder
-                const targetFolder = state.lazyLoadingEnabled
-                    ? (state.currentNavigationPath || "")
-                    : (state.currentFolderPath || "");
-                eventBus.emit('ui:process-uploads', { files: e.dataTransfer.files, target: targetFolder });
-            }
+            // Upload to the current navigation folder
+            const targetFolder = state.lazyLoadingEnabled
+                ? (state.currentNavigationPath || "")
+                : (state.currentFolderPath || "");
+            handleExternalUploadDrop(e.dataTransfer, targetFolder);
         });
 
         // Background click handler to deselect items/folders

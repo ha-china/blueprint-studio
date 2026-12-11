@@ -38,6 +38,7 @@ from .transport_contracts import (
     validate_action,
     validate_stream,
     validate_upload_metadata,
+    validate_operation_id,
 )
 
 from . import api_files
@@ -835,6 +836,7 @@ class BlueprintStudioUploadView(HomeAssistantView):
         connection = None  # SFTP connection details (JSON string)
         extract_zip = False
         mode = "merge"
+        operation_id = None
 
         while True:
             try:
@@ -854,6 +856,8 @@ class BlueprintStudioUploadView(HomeAssistantView):
                 extract_zip = (await part.text()).strip().lower() in ("true", "1")
             elif part.name == "mode":
                 mode = (await part.text()).strip() or "merge"
+            elif part.name == "operation_id":
+                operation_id = await part.text()
             elif part.name == "connection":
                 try:
                     connection = json.loads(await part.text())
@@ -887,6 +891,7 @@ class BlueprintStudioUploadView(HomeAssistantView):
             validate_upload_metadata(
                 file_path, overwrite, extract_zip, mode, connection
             )
+            validate_operation_id(operation_id)
         except ValidationError as err:
             upload_path.unlink(missing_ok=True)
             return json_message(str(err), status_code=err.status)
@@ -904,16 +909,18 @@ class BlueprintStudioUploadView(HomeAssistantView):
                 return await self._upload_local_folder(
                     file_path, upload_path, mode, overwrite
                 )
-            return await self._upload_local(hass, file_path, upload_path, overwrite)
+            return await self._upload_local(hass, file_path, upload_path, overwrite, operation_id)
         except (asyncio.CancelledError, ConnectionResetError):
             _LOGGER.info("Upload cancelled or client disconnected")
             raise
         finally:
             await hass.async_add_executor_job(upload_path.unlink, True)
 
-    async def _upload_local(self, hass, file_path, upload_path, overwrite):
+    async def _upload_local(self, hass, file_path, upload_path, overwrite, operation_id=None):
         """Atomically finalize a disk-backed local upload."""
-        return await self.file.upload_file_path(file_path, upload_path, overwrite)
+        if operation_id is None:
+            return await self.file.upload_file_path(file_path, upload_path, overwrite)
+        return await self.file.upload_file_path(file_path, upload_path, overwrite, operation_id)
 
     async def _upload_sftp(self, hass, connection, file_path, upload_path, overwrite):
         """Write uploaded bytes to remote SFTP server."""

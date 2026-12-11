@@ -443,14 +443,22 @@ class SftpManager:
                     if not show_hidden and entry.filename.startswith("."):
                         continue
                     is_dir = stat.S_ISDIR(entry.st_mode)
-                    item = {"name": entry.filename, "path": os.path.join(path, entry.filename).replace("\\", "/"), "size": entry.st_size or 0}
+                    item = {
+                        "name": entry.filename,
+                        "path": os.path.join(path, entry.filename).replace("\\", "/"),
+                        "size": entry.st_size or 0,
+                        "isSymlink": stat.S_ISLNK(entry.st_mode),
+                    }
                     if is_dir:
                         folders.append(item)
                     else:
                         item["is_text"] = _is_text_file(entry.filename)
                         item["is_binary"] = os.path.splitext(entry.filename)[1].lower() in BINARY_EXTENSIONS
                         files.append(item)
-                return {"success": True, "folders": folders, "files": files, "path": path}
+                return {
+                    "success": True, "folders": folders, "files": files,
+                    "path": path, "symlink_metadata": True,
+                }
         return _sftp_safe_exec("list_directory", op)
 
     def read_file(self, host: str, port: int, username: str, auth: dict, path: str) -> dict:

@@ -1,6 +1,8 @@
 /** SFTP.JS | Purpose: * Provides SFTP connection management and remote file browsing/editing. */
 
 import { state } from './state.js';
+import { handleExternalUploadDrop } from './drop-upload.js';
+import { dropEffectForTransfer } from './drop-upload-core.js';
 import { getFileIcon, formatBytes, isTextFile } from './utils.js';
 import { t } from './translations.js';
 import { enableLongPressContextMenu } from './utils.js';
@@ -601,7 +603,7 @@ function _setupItemDropHandler(el, connId, remotePath) {
   el.ondragover = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    e.dataTransfer.dropEffect = 'move';
+    e.dataTransfer.dropEffect = dropEffectForTransfer(e.dataTransfer);
     el.classList.add('drag-over');
   };
   el.ondragleave = () => el.classList.remove('drag-over');
@@ -611,20 +613,7 @@ function _setupItemDropHandler(el, connId, remotePath) {
     el.classList.remove('drag-over');
     
     const virtualTarget = buildSftpPath(connId, remotePath);
-    if (e.dataTransfer.items && e.dataTransfer.items.length > 0) {
-      const itemsArray = Array.from(e.dataTransfer.items).map(item => item.webkitGetAsEntry());
-      let hasFolders = false;
-      for (const entry of itemsArray) {
-        if (entry && entry.isDirectory) { hasFolders = true; break; }
-      }
-
-      if (hasFolders) {
-        const { processFolderDrop } = await import('./downloads-uploads.js');
-        await processFolderDrop(itemsArray, virtualTarget);
-      } else if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-        eventBus.emit("ui:process-uploads", { files: e.dataTransfer.files, target: virtualTarget });
-      }
-    }
+    handleExternalUploadDrop(e.dataTransfer, virtualTarget);
   };
 }
 
@@ -1882,17 +1871,7 @@ export function initSftpPanelButtons() {
       const targetPath = state.treeCollapsableMode ? '/' : state.activeSftp.currentPath;
       const virtualTarget = buildSftpPath(connId, targetPath);
 
-      if (e.dataTransfer.items && e.dataTransfer.items.length > 0) {
-        const itemsArray = Array.from(e.dataTransfer.items).map(item => item.webkitGetAsEntry());
-        let hasFolders = false;
-        for (const entry of itemsArray) { if (entry && entry.isDirectory) { hasFolders = true; break; } }
-        if (hasFolders) { 
-          const { processFolderDrop } = await import('./downloads-uploads.js'); 
-          await processFolderDrop(itemsArray, virtualTarget); 
-        } else if (e.dataTransfer.files && e.dataTransfer.files.length > 0) { 
-          eventBus.emit("ui:process-uploads", { files: e.dataTransfer.files, target: virtualTarget }); 
-        }
-      }
+      handleExternalUploadDrop(e.dataTransfer, virtualTarget);
     });
   };
   

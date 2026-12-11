@@ -5,6 +5,7 @@ import { API_BASE } from './constants.js';
 import { showToast } from './ui.js';
 import { eventBus } from './event-bus.js';
 import { t } from './translations.js';
+import { deferUnattributedTreeUpdate } from './upload-operation.js';
 
 // Polling interval reference
 export let gitStatusPollingInterval = null;
@@ -12,6 +13,7 @@ let fileTreeSnapshotPollingInterval = null;
 let pollCount = 0; // Track poll cycles for fetch timing
 let lastFileTreeSnapshot = null;
 let fileTreeSnapshotInFlight = false;
+let snapshotGeneration = 0;
 
 /**
  * Checks if the active file has been modified externally
@@ -71,11 +73,12 @@ export async function checkFileTreeSnapshot() {
   if (!isTerminalActive() || fileTreeSnapshotInFlight) return;
 
   fileTreeSnapshotInFlight = true;
+  const generation = snapshotGeneration;
   try {
     const response = await fetchWithAuth(
       `${API_BASE}?action=get_tree_snapshot&show_hidden=${state.showHidden}&_t=${Date.now()}`
     );
-    if (!response.success || !response.signature) return;
+    if (generation !== snapshotGeneration || !response.success || !response.signature) return;
 
     const signature = `${state.showHidden}:${response.signature}`;
     if (lastFileTreeSnapshot === null) {
@@ -85,12 +88,34 @@ export async function checkFileTreeSnapshot() {
 
     if (lastFileTreeSnapshot !== signature) {
       lastFileTreeSnapshot = signature;
-      eventBus.emit('ui:reload-files', { force: true });
+      if (!deferUnattributedTreeUpdate()) eventBus.emit('ui:reload-files', { force: true });
     }
   } catch (e) {
     // Silent fail; this is only a terminal-change fallback.
   } finally {
     fileTreeSnapshotInFlight = false;
+  }
+}
+
+/** Capture the baseline before the upload's final reload. Older in-flight
+ * polls must not overwrite it. A failed baseline leaves polling unchanged. */
+export async function baselineTreeSnapshotAfterUpload() {
+  if (!isTerminalActive() || lastFileTreeSnapshot === null) return;
+  const generation = ++snapshotGeneration;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 1500);
+  try {
+    const response = await fetchWithAuth(
+      `${API_BASE}?action=get_tree_snapshot&show_hidden=${state.showHidden}&_t=${Date.now()}`,
+      { signal: controller.signal }
+    );
+    if (generation === snapshotGeneration && response.success && response.signature) {
+      lastFileTreeSnapshot = `${state.showHidden}:${response.signature}`;
+    }
+  } catch (e) {
+    // The next successful poll will still detect changes.
+  } finally {
+    clearTimeout(timeout);
   }
 }
 
@@ -133,6 +158,7 @@ export function startGitStatusPolling() {
     clearInterval(fileTreeSnapshotPollingInterval);
   }
   lastFileTreeSnapshot = null;
+  snapshotGeneration++;
   fileTreeSnapshotPollingInterval = setInterval(() => {
     checkFileTreeSnapshot();
   }, 2500);

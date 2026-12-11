@@ -206,7 +206,7 @@ class FileManager:
             return False, json_message("File not found", status_code=404)
         return True, None
 
-    def _fire_update(self, action: str, path: str | None = None):
+    def _fire_update(self, action: str, path: str | None = None, operation_id: str | None = None):
         """Fire a websocket update event (thread-safe)."""
         # 🔒 THREAD SAFETY: Protect cache invalidation from race conditions
         try:
@@ -223,7 +223,8 @@ class FileManager:
                     {
                         "action": action,
                         "path": path,
-                        "timestamp": time.time()
+                        "timestamp": time.time(),
+                        **({"operation_id": operation_id} if operation_id else {}),
                     }
                 )
         except Exception:
@@ -1130,13 +1131,13 @@ class FileManager:
             return json_response({"success": True, "path": path})
         except Exception as e: return json_message(str(e), status_code=500)
 
-    async def create_folder(self, path: str) -> web.Response:
+    async def create_folder(self, path: str, operation_id: str | None = None) -> web.Response:
         """Create a new folder."""
         safe_path = get_safe_path(self._get_root_dir(), path)
         if not safe_path or safe_path.exists(): return json_message("Not allowed or exists", status_code=403)
         try:
             await self.hass.async_add_executor_job(safe_path.mkdir, 0o755, True, True)
-            self._fire_update("create_folder", path)
+            self._fire_update("create_folder", path, operation_id)
             return json_response({"success": True, "path": path})
         except Exception as e: return json_message(str(e), status_code=500)
 
@@ -1609,7 +1610,7 @@ class FileManager:
             return json_response({"success": True, "path": path})
         except Exception as e: return json_message(str(e), status_code=500)
 
-    async def upload_file_path(self, path: str, source_path: Path, overwrite: bool) -> web.Response:
+    async def upload_file_path(self, path: str, source_path: Path, overwrite: bool, operation_id: str | None = None) -> web.Response:
         """Copy a disk-backed upload beside its destination and atomically commit it."""
         safe_path = get_safe_path(self._get_root_dir(), path)
         if not safe_path:
@@ -1633,7 +1634,7 @@ class FileManager:
 
         try:
             await self.hass.async_add_executor_job(_commit)
-            self._fire_update("upload", path)
+            self._fire_update("upload", path, operation_id)
             return json_response({"success": True, "path": path})
         except Exception as err:
             _LOGGER.error("Atomic upload failed for %s: %s", path, err, exc_info=True)
