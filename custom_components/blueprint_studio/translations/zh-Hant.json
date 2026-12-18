@@ -1,0 +1,13 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Blueprint Studio",
+        "description": "將 Blueprint Studio 新增至您的 Home Assistant。這會提供一個現代化的檔案編輯器面板，方便您編輯設定檔。"
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "已完成設定。僅能建立單一設定。"
+    }
+  }
+}

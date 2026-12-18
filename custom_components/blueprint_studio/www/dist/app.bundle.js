@@ -1838,6 +1838,7 @@ ${m}`,{detail:s("settings_ops.browser_not_cleared")}),S(s("toast.application_res
                 <option value="ru" ${a.language==="ru"?"selected":""}>\u0420\u0443\u0441\u0441\u043A\u0438\u0439</option>
                 <option value="pl" ${a.language==="pl"?"selected":""}>Polski</option>
                 <option value="zh-Hans" ${a.language==="zh-Hans"?"selected":""}>\u7B80\u4F53\u4E2D\u6587</option>
+                <option value="zh-Hant" ${a.language==="zh-Hant"?"selected":""}>\u7E41\u9AD4\u4E2D\u6587</option>
               </select>
               <div style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">${s("settings.general.ui_language_hint")}</div>
             </div>

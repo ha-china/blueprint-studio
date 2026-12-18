@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## [3.0.8] - 2026-12-18
+
+### Added
+
+- **Traditional Chinese (`zh-Hant`) localization**: Added Home Assistant config flow translations (`translations/zh-Hant.json`) and full Taiwan Traditional Chinese frontend UI translations (`www/locales/zh-Hant.json`) written idiomatically from the English source, along with the `繁體中文` option in Settings → General → Language ([#109](https://github.com/ha-china/blueprint-studio/issues/109)).
+- **Recursive folder drag-and-drop uploads**: Added recursive directory traversal and upload support when dragging and dropping folders into local Home Assistant and SFTP workspaces, preserving folder hierarchies and conflict handling ([#111](https://github.com/ha-china/blueprint-studio/pull/111)).
+
+### Fixed
+
+- **HACS release zip packaging**: Updated `.github/workflows/release.yaml` to package integration files directly at the root of `blueprint_studio.zip` for clean HACS release extraction.
+- **README navigation links**: Restored README links to keyboard shortcuts and frontend release checks (`scripts/audit_frontend_release.mjs`) ([#110](https://github.com/ha-china/blueprint-studio/pull/110)).
+
+
 ## [3.0.7] - 2026-11-05
 
 ### Added
@@ -1172,7 +1185,8 @@ Bring AI intelligence directly into your Home Assistant workflow with flexible p
 - **1.2.0** - GitHub Integration, Pin Favorites & Auto-Refresh
 - **1.0.0** - First stable release
 
-[Unreleased]: https://github.com/ha-china/blueprint-studio/compare/v3.0.7...HEAD
+[Unreleased]: https://github.com/ha-china/blueprint-studio/compare/v3.0.8...HEAD
+[3.0.8]: https://github.com/ha-china/blueprint-studio/compare/v3.0.7...v3.0.8
 [3.0.7]: https://github.com/ha-china/blueprint-studio/compare/v3.0.6...v3.0.7
 [3.0.6]: https://github.com/ha-china/blueprint-studio/compare/v3.0.5...v3.0.6
 [3.0.5]: https://github.com/ha-china/blueprint-studio/compare/v3.0.4...v3.0.5

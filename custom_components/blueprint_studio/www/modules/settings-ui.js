@@ -860,6 +860,7 @@ export async function showAppSettings({ section = 'workspace', returnFocus = nul
                 <option value="ru" ${state.language === 'ru' ? 'selected' : ''}>Русский</option>
                 <option value="pl" ${state.language === 'pl' ? 'selected' : ''}>Polski</option>
                 <option value="zh-Hans" ${state.language === 'zh-Hans' ? 'selected' : ''}>简体中文</option>
+                <option value="zh-Hant" ${state.language === 'zh-Hant' ? 'selected' : ''}>繁體中文</option>
               </select>
               <div style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">${t("settings.general.ui_language_hint")}</div>
             </div>

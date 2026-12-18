@@ -6661,6 +6661,51 @@ class FrontendContractTests(unittest.TestCase):
             self.panel,
         )
 
+    def test_traditional_chinese_translations_cover_ha_and_frontend_locales(self):
+        ha_en = json.loads(
+            (ROOT / "custom_components" / "blueprint_studio" / "translations" / "en.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        ha_zh_hant = json.loads(
+            (ROOT / "custom_components" / "blueprint_studio" / "translations" / "zh-Hant.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        self.assertEqual(set(ha_en.keys()), set(ha_zh_hant.keys()))
+        self.assertEqual(
+            set(ha_en["config"].keys()), set(ha_zh_hant["config"].keys())
+        )
+        self.assertTrue(ha_zh_hant["config"]["step"]["user"]["description"].strip())
+        self.assertTrue(ha_zh_hant["config"]["abort"]["single_instance_allowed"].strip())
+
+        fe_en = json.loads(
+            (ROOT / "custom_components" / "blueprint_studio" / "www" / "locales" / "en.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        fe_zh_hant = json.loads(
+            (ROOT / "custom_components" / "blueprint_studio" / "www" / "locales" / "zh-Hant.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        self.assertEqual(set(fe_en.keys()), set(fe_zh_hant.keys()))
+        placeholder_re = re.compile(r"\{[a-zA-Z0-9_]+\}")
+        for key, en_val in fe_en.items():
+            zh_val = fe_zh_hant[key]
+            self.assertTrue(isinstance(zh_val, str) and zh_val.strip(), key)
+            self.assertEqual(
+                sorted(placeholder_re.findall(en_val)),
+                sorted(placeholder_re.findall(zh_val)),
+                f"Placeholder mismatch for {key}",
+            )
+
+        settings_ui = (
+            ROOT / "custom_components" / "blueprint_studio" / "www" / "modules" / "settings-ui.js"
+        ).read_text(encoding="utf-8")
+        self.assertIn('<option value="zh-Hant"', settings_ui)
+        self.assertIn(">繁體中文</option>", settings_ui)
+
 
 if __name__ == "__main__":
     unittest.main()
