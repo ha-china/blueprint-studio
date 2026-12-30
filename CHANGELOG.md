@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## [3.0.9] - 2026-12-30
+
+### Fixed
+
+- **Android soft keyboard dismissal on editor tap**: Skipped `editor.refresh()` during `visualViewport` height-only changes (such as the on-screen keyboard opening or closing) when the CodeMirror editor is focused, while continuing to scroll the cursor into view ([#113](https://github.com/ha-china/blueprint-studio/issues/113)).
+- **Completion details popup during text selection**: Gated `updateCompletionDetails` on `state.autocompleteEnabled` and `editor.somethingSelected()`, prevented the close button from stealing editor focus or clearing active selections, and hid the panel immediately when Autocomplete is disabled in Settings ([#112](https://github.com/ha-china/blueprint-studio/issues/112)).
+
+### Chore
+
+- **Vendored libraries & CI maintenance**: Merged vendored frontend library updates ([#86](https://github.com/ha-china/blueprint-studio/pull/86)) with rebuilt CodeMirror bundles, updated `actions/checkout` (`v7`) and `softprops/action-gh-release` (`v3`) ([#106](https://github.com/ha-china/blueprint-studio/pull/106), [#108](https://github.com/ha-china/blueprint-studio/pull/108)), and updated Dependabot configuration to match repository labels and `pytest-homeassistant-custom-component` constraints.
+
+
 ## [3.0.8] - 2026-12-18
 
 ### Added
