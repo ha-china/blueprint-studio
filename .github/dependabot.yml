@@ -7,19 +7,20 @@ updates:
       interval: "weekly"
     labels:
       - "dependencies"
-      - "github-actions"
     commit-message:
       prefix: "chore"
       include: "scope"
 
-  # Python dependencies (if using requirements.txt in future)
+  # Python dependencies
   - package-ecosystem: "pip"
     directory: "/"
     schedule:
       interval: "weekly"
     labels:
       - "dependencies"
-      - "python"
+    ignore:
+      # Pinned by pytest-homeassistant-custom-component in requirements-test.txt
+      - dependency-name: "pytest"
     commit-message:
       prefix: "chore"
       include: "scope"

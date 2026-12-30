@@ -1,6 +1,7 @@
 /** COMPLETION-DETAILS.JS | Stable documentation and target selection for active YAML context. */
 
 import { HA_AREAS, HA_DEVICES, HA_ENTITIES, HA_FLOORS, HA_LABELS, HA_SERVICES, getYamlContext } from './ha-autocomplete.js';
+import { state } from './state.js';
 import { t, tp } from './translations.js';
 
 const TARGETS = {
@@ -190,6 +191,11 @@ function showDetails({ title, source, detail, required = false, selector = '', e
 
 export function updateCompletionDetails(editor) {
   if (!editor) return;
+  const { panel } = elements();
+  if (!state.autocompleteEnabled || editor.somethingSelected?.()) {
+    if (panel) panel.hidden = true;
+    return;
+  }
   const cursor = editor.getCursor();
   const line = editor.getLine(cursor.line) || '';
   const key = line.match(/^\s*(?:-\s*)?([a-zA-Z_][\w-]*):/)?.[1];
@@ -233,5 +239,10 @@ export function initCompletionDetails() {
   const { panel } = elements();
   if (!panel || panel.dataset.initialized) return;
   panel.dataset.initialized = 'true';
-  document.getElementById('btn-close-completion-details')?.addEventListener('click', () => { panel.hidden = true; });
+  const closeButton = document.getElementById('btn-close-completion-details');
+  closeButton?.addEventListener('mousedown', (event) => {
+    // Keep editor focus and any active text selection intact when dismissing.
+    event.preventDefault();
+  });
+  closeButton?.addEventListener('click', () => { panel.hidden = true; });
 }

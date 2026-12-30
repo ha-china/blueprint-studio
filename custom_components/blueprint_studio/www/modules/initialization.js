@@ -222,15 +222,22 @@ export async function init() {
       },
     });
 
+    let previousViewportMetrics = null;
     let viewportEditorSnapshots = [];
     initViewportEnvironment({
       onBeforeChange: () => {
         viewportEditorSnapshots = captureEditorViewports();
       },
-      onChange: () => {
+      onChange: (metrics) => {
+        const widthOrShellChanged = !previousViewportMetrics
+          || previousViewportMetrics.layoutWidth !== metrics.layoutWidth
+          || previousViewportMetrics.shellMode !== metrics.shellMode;
+        previousViewportMetrics = metrics;
         eventBus.emit('ui:refresh-layout');
         updateResponsiveSplitView();
-        scheduleEditorViewportRestore(viewportEditorSnapshots);
+        scheduleEditorViewportRestore(viewportEditorSnapshots, {
+          skipFocusedRefresh: !widthOrShellChanged,
+        });
       },
     });
     

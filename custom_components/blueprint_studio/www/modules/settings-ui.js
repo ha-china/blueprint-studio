@@ -2153,6 +2153,10 @@ export async function showAppSettings({ section = 'workspace', returnFocus = nul
     if (autocompleteToggle) {
       autocompleteToggle.addEventListener("change", async (e) => {
         state.autocompleteEnabled = e.target.checked;
+        if (!state.autocompleteEnabled) {
+          const detailsPanel = document.getElementById('completion-details');
+          if (detailsPanel) detailsPanel.hidden = true;
+        }
         await saveSettingsImpl();
         showToast(t(state.autocompleteEnabled ? 'toast.autocomplete_enabled' : 'toast.autocomplete_disabled'), "success");
       });

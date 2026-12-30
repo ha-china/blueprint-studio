@@ -30,13 +30,17 @@ export function captureEditorViewports(editors = editorInstances()) {
   });
 }
 
-export function restoreEditorViewports(snapshots = []) {
+export function restoreEditorViewports(snapshots = [], options = {}) {
+  const { skipFocusedRefresh = false } = options;
   for (const snapshot of snapshots) {
     const { editor } = snapshot;
     const wrapper = editor?.getWrapperElement?.();
     if (!editor || !wrapper?.isConnected) continue;
 
-    editor.refresh();
+    const isFocused = Boolean(snapshot.focused || editor.hasFocus?.() || wrapper.contains(document.activeElement));
+    if (!(skipFocusedRefresh && isFocused)) {
+      editor.refresh();
+    }
     editor.scrollTo(snapshot.scrollLeft, snapshot.scrollTop);
     if (!snapshot.focused || wrapper.getBoundingClientRect().height <= 0) continue;
 
@@ -52,8 +56,8 @@ export function restoreEditorViewports(snapshots = []) {
   }
 }
 
-export function scheduleEditorViewportRestore(snapshots = captureEditorViewports()) {
-  requestAnimationFrame(() => restoreEditorViewports(snapshots));
+export function scheduleEditorViewportRestore(snapshots = captureEditorViewports(), options = {}) {
+  requestAnimationFrame(() => restoreEditorViewports(snapshots, options));
   return snapshots;
 }
 

@@ -6706,6 +6706,22 @@ class FrontendContractTests(unittest.TestCase):
         self.assertIn('<option value="zh-Hant"', settings_ui)
         self.assertIn(">繁體中文</option>", settings_ui)
 
+    def test_mobile_keyboard_and_completion_details_guards(self):
+        modules = ROOT / "custom_components" / "blueprint_studio" / "www" / "modules"
+        viewport = (modules / "editor-viewport.js").read_text(encoding="utf-8")
+        initialization = (modules / "initialization.js").read_text(encoding="utf-8")
+        completion = (modules / "completion-details.js").read_text(encoding="utf-8")
+        settings_ui = (modules / "settings-ui.js").read_text(encoding="utf-8")
+
+        self.assertIn("skipFocusedRefresh", viewport)
+        self.assertIn("if (!(skipFocusedRefresh && isFocused))", viewport)
+        self.assertIn("skipFocusedRefresh: !widthOrShellChanged", initialization)
+
+        self.assertIn("if (!state.autocompleteEnabled || editor.somethingSelected?.())", completion)
+        self.assertIn("closeButton?.addEventListener('mousedown'", completion)
+        self.assertIn("event.preventDefault()", completion)
+        self.assertIn("document.getElementById('completion-details')", settings_ui)
+
 
 if __name__ == "__main__":
     unittest.main()
