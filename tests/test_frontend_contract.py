@@ -6722,6 +6722,13 @@ class FrontendContractTests(unittest.TestCase):
         self.assertIn("event.preventDefault()", completion)
         self.assertIn("document.getElementById('completion-details')", settings_ui)
 
+        editor_workflow = (modules / "editor-workflow.js").read_text(encoding="utf-8")
+        coordinators_index = (modules / "coordinators" / "index.js").read_text(encoding="utf-8")
+        self.assertIn("if (restoreFocus === true) trigger.focus();", editor_workflow)
+        self.assertIn("addEventListener('resize', () => closeActionsMenu());", editor_workflow)
+        self.assertNotIn("addEventListener('resize', closeActionsMenu);", editor_workflow)
+        self.assertIn("refreshEditorIfUnfocused", coordinators_index)
+
 
 if __name__ == "__main__":
     unittest.main()

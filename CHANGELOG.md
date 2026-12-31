@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## [3.0.10] - 2026-12-31
+
+### Fixed
+
+- **Android soft keyboard dismissal on editor tap (follow-up)**: Fixed `addEventListener('resize', closeActionsMenu)` in `editor-workflow.js` passing the `Event` object as `restoreFocus`, which stole focus to `#editor-actions-trigger` on keyboard-triggered resizes, and skipped unconditional `editor.refresh()` calls on `resize`, `visibilitychange`, and `focus` in `coordinators/index.js` while the editor is focused ([#113](https://github.com/ha-china/blueprint-studio/issues/113)).
+
+
 ## [3.0.9] - 2026-12-30
 
 ### Fixed

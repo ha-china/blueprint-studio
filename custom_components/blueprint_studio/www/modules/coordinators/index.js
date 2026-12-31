@@ -939,11 +939,21 @@ export function initializeEventHandlers() {
     }
   });
 
+  const refreshEditorIfUnfocused = () => {
+    const editor = state.editor;
+    if (!editor) return;
+    const wrapper = editor.getWrapperElement?.();
+    const isFocused = Boolean(editor.hasFocus?.() || (wrapper && wrapper.contains(document.activeElement)));
+    if (!isFocused) {
+      editor.refresh();
+    }
+  };
+
   // Window resize. Workspace mode is container-driven by workspace-layout.js.
   window.addEventListener("resize", () => {
     // Refresh editor
     if (state.editor) {
-      setTimeout(() => state.editor.refresh(), 100);
+      setTimeout(refreshEditorIfUnfocused, 100);
     }
   });
 
@@ -966,17 +976,17 @@ export function initializeEventHandlers() {
   // Visibility change - refresh editor when page/tab becomes visible
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible" && state.editor) {
-      setTimeout(() => state.editor.refresh(), 50);
-      setTimeout(() => state.editor.refresh(), 150);
-      setTimeout(() => state.editor.refresh(), 300);
+      setTimeout(refreshEditorIfUnfocused, 50);
+      setTimeout(refreshEditorIfUnfocused, 150);
+      setTimeout(refreshEditorIfUnfocused, 300);
     }
   });
 
   // Also handle focus on the window (helps with HA mobile apps)
   window.addEventListener("focus", () => {
     if (state.editor) {
-      setTimeout(() => state.editor.refresh(), 50);
-      setTimeout(() => state.editor.refresh(), 150);
+      setTimeout(refreshEditorIfUnfocused, 50);
+      setTimeout(refreshEditorIfUnfocused, 150);
     }
   });
 

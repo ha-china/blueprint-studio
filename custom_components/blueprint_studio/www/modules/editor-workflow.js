@@ -30,7 +30,7 @@ function closeActionsMenu(restoreFocus = false) {
   if (!trigger || !menu) return;
   menu.hidden = true;
   trigger.setAttribute('aria-expanded', 'false');
-  if (restoreFocus) trigger.focus();
+  if (restoreFocus === true) trigger.focus();
 }
 
 function positionActionsMenu() {
@@ -247,7 +247,7 @@ export function initEditorWorkflow() {
   document.addEventListener('pointerdown', (event) => {
     if (!menu.hidden && !menu.contains(event.target) && !trigger.contains(event.target)) closeActionsMenu();
   });
-  addEventListener('resize', closeActionsMenu);
+  addEventListener('resize', () => closeActionsMenu());
   document.getElementById('btn-welcome-open-files')?.addEventListener('click', () => eventBus.emit('ui:switch-sidebar-view', { view: 'explorer' }));
   document.getElementById('btn-welcome-recover-connection')?.addEventListener('click', () => {
     eventBus.emit('ui:switch-sidebar-view', { view: 'sftp' });
